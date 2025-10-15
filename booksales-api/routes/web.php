@@ -1,7 +1,8 @@
 <?php
+// Routing sederhana seperti mini framework
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+$routes = [
+    '/' => ['controller' => 'GenreController', 'method' => 'index'],
+    '/genres' => ['controller' => 'GenreController', 'method' => 'index'],
+    '/authors' => ['controller' => 'AuthorController', 'method' => 'index'],
+];
