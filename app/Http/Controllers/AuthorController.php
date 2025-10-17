@@ -9,10 +9,7 @@ class AuthorController extends Controller
 {
     public function index()
     {
-        // Ambil semua data author
-        $authors = Author::all();
-
-        // Kirim ke view authors.index
-        return view('authors.index', compact('authors'));
+        $authors = Author::with('books')->get();
+        return response()->json($authors);
     }
 }

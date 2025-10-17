@@ -13,6 +13,6 @@ class Genre extends Model
 
     public function books()
     {
-        return $this->hasMany(Book::class);
+        return $this->hasMany(Book::class, 'genre_id', 'id');
     }
 }
