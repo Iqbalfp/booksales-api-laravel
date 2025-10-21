@@ -10,15 +10,14 @@ class AuthorController extends Controller
     // GET /api/authors
     public function index()
     {
-        $authors = Author::with('books')->get();
+        $authors = Author::all();
         return response()->json($authors);
     }
 
     // GET /api/authors/{id}
     public function show($id)
     {
-        $author = Author::with('books')->find($id);
-
+        $author = Author::find($id);
         if (!$author) {
             return response()->json(['message' => 'Author not found'], 404);
         }
@@ -26,12 +25,11 @@ class AuthorController extends Controller
         return response()->json($author);
     }
 
-    // post /api/authors
+    // POST /api/authors (admin only)
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'photo' => 'nullable|url',
             'bio' => 'nullable|string',
         ]);
 
@@ -39,22 +37,20 @@ class AuthorController extends Controller
 
         return response()->json([
             'message' => 'Author created successfully',
-            'data' => $author,
+            'data' => $author
         ], 201);
     }
 
-    // PUT /api/authors/{id}
+    // PUT /api/authors/{id} (admin only)
     public function update(Request $request, $id)
     {
         $author = Author::find($id);
-
         if (!$author) {
             return response()->json(['message' => 'Author not found'], 404);
         }
 
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'photo' => 'nullable|url',
+            'name' => 'sometimes|required|string|max:255',
             'bio' => 'nullable|string',
         ]);
 
@@ -62,21 +58,28 @@ class AuthorController extends Controller
 
         return response()->json([
             'message' => 'Author updated successfully',
-            'data' => $author,
+            'data' => $author
         ]);
     }
 
-    // DELETE /api/authors/{id}
+    // DELETE /api/authors/{id} (admin only)
     public function destroy($id)
     {
-        $author = Author::find($id);
+        try {
+            $author = Author::find($id);
 
-        if (!$author) {
-            return response()->json(['message' => 'Author not found'], 404);
+            if (!$author) {
+                return response()->json(['message' => 'Author not found'], 404);
+            }
+
+            $author->delete();
+
+            return response()->json(['message' => 'Author deleted successfully']);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to delete author',
+                'error' => $e->getMessage(),
+            ], 500);
         }
-
-        $author->delete();
-
-        return response()->json(['message' => 'Author deleted successfully']);
     }
 }
