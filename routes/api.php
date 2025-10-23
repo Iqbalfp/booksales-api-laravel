@@ -5,25 +5,19 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\TransactionController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-| Semua endpoint API kamu didefinisikan di sini.
-| URL-nya otomatis diawali dengan "/api"
-|--------------------------------------------------------------------------
-*/
 
 // ==========================
-// 🔐 AUTH ROUTES
+//  AUTH ROUTES
 // ==========================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // ==========================
-// 🌍 PUBLIC ROUTES
+//  PUBLIC ROUTES
 // ==========================
+
 // Buku
 Route::get('/books', [BookController::class, 'index']);
 Route::get('/books/{id}', [BookController::class, 'show']);
@@ -36,8 +30,12 @@ Route::get('/authors/{id}', [AuthorController::class, 'show']);
 Route::get('/genres', [GenreController::class, 'index']);
 Route::get('/genres/{id}', [GenreController::class, 'show']);
 
+// Transaksi (semua orang bisa lihat)
+Route::get('/transactions', [TransactionController::class, 'index']);
+Route::get('/transactions/{id}', [TransactionController::class, 'show']);
+
 // ==========================
-// 🔒 PROTECTED ROUTES (User terautentikasi)
+//  PROTECTED ROUTES (User terautentikasi)
 // ==========================
 Route::middleware('jwt.auth')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
@@ -45,7 +43,7 @@ Route::middleware('jwt.auth')->group(function () {
 });
 
 // ==========================
-// 👑 ADMIN ROUTES
+//  ADMIN ROUTES
 // ==========================
 Route::middleware(['jwt.auth', 'admin'])->group(function () {
     // Authors
@@ -58,8 +56,13 @@ Route::middleware(['jwt.auth', 'admin'])->group(function () {
     Route::put('/genres/{id}', [GenreController::class, 'update']);
     Route::delete('/genres/{id}', [GenreController::class, 'destroy']);
 
-    // Books (opsional, jika ingin CRUD buku juga admin-only)
+    // Books
     Route::post('/books', [BookController::class, 'store']);
     Route::put('/books/{id}', [BookController::class, 'update']);
     Route::delete('/books/{id}', [BookController::class, 'destroy']);
+
+    // Transactions (admin only CRUD)
+    Route::post('/transactions', [TransactionController::class, 'store']);
+    Route::put('/transactions/{id}', [TransactionController::class, 'update']);
+    Route::delete('/transactions/{id}', [TransactionController::class, 'destroy']);
 });
