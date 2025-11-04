@@ -7,14 +7,24 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    // GET /api/genres
-    public function index()
+    // GET /api/books
+    public function index(Request $request)
     {
-        $books = Book::with(['author', 'genre'])->get();
+        $query = $request->query('search');
+
+        $books = Book::with(['author', 'genre'])
+            ->when($query, function ($q) use ($query) {
+                $q->where('title', 'like', "%{$query}%")
+                  ->orWhereHas('author', function ($q2) use ($query) {
+                      $q2->where('name', 'like', "%{$query}%");
+                  });
+            })
+            ->get();
+
         return response()->json($books);
     }
 
-    // GET /api/genres/{id}
+    // GET /api/books/{id}
     public function show($id)
     {
         $book = Book::with(['author', 'genre'])->find($id);
@@ -26,7 +36,7 @@ class BookController extends Controller
         return response()->json($book);
     }
 
-    // POST /api/genres
+    // POST /api/books
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,7 +57,7 @@ class BookController extends Controller
         ], 201);
     }
 
-    // PUT /api/genres/{id}
+    // PUT /api/books/{id}
     public function update(Request $request, $id)
     {
         $book = Book::find($id);
@@ -74,7 +84,7 @@ class BookController extends Controller
         ]);
     }
 
-    // DELETE /api/genres/{id}
+    // DELETE /api/books/{id}
     public function destroy($id)
     {
         $book = Book::find($id);

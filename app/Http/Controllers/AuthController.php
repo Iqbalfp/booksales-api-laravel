@@ -29,15 +29,22 @@ class AuthController extends Controller
     }
 
     public function login(Request $request)
-    {
-        $credentials = $request->only('email', 'password');
+{
+    $credentials = $request->only('email', 'password');
 
-        if (!$token = JWTAuth::attempt($credentials)) {
-            return response()->json(['error' => 'Invalid credentials'], 401);
-        }
-
-        return response()->json(['token' => $token]);
+    if (!$token = JWTAuth::attempt($credentials)) {
+        return response()->json(['error' => 'Invalid credentials'], 401);
     }
+
+    // Ambil data user yang sedang login
+    $user = auth()->user();
+
+    return response()->json([
+        'user' => $user,
+        'token' => $token
+    ]);
+}
+
 
     public function me()
     {
